@@ -9,7 +9,7 @@
         font-size: .75rem
     }
 </style>
-<script>document.addEventListener('DOMContentLoaded', function () { var table = document.querySelector('section table'); if (!table) return; var head = table.querySelector('thead tr'); var th = document.createElement('th'); th.className = 'px-3 py-3'; th.textContent = 'No'; head.prepend(th); var start = ({{.ProductPage } } - 1) * {{.ProductPerPage }}; table.querySelectorAll('tbody tr').forEach(function (row, index) { var td = document.createElement('td'); td.className = 'px-3 py-4 text-center font-mono text-xs text-slate-500'; td.textContent = row.querySelector('a[href*="/master-data/"][href*="/edit"]') ? start + index + 1 : '-'; row.prepend(td); });});</script>
+<script>document.addEventListener('DOMContentLoaded', function () { var table = document.querySelector('section table'); if (!table) return; var head = table.querySelector('thead tr'); var th = document.createElement('th'); th.className = 'px-3 py-3'; th.textContent = 'No'; head.prepend(th); var start = ({{.ProductPage}} - 1) * {{.ProductPerPage}}; table.querySelectorAll('tbody tr').forEach(function (row, index) { var td = document.createElement('td'); td.className = 'px-3 py-4 text-center font-mono text-xs text-slate-500'; td.textContent = row.querySelector('a[href*="/master-data/"][href*="/edit"]') ? start + index + 1 : '-'; row.prepend(td); });});</script>
 <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
         <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Master Data</p>
