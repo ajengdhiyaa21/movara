@@ -263,11 +263,15 @@ func (h *MutationHandler) Input(c *gin.Context) {
 	requestQuery.Count(&pendingNewProducts)
 	summary.NewProducts = int(pendingNewProducts)
 	productRequests := h.productRequestPage(c, u, direction, "/mutasi/input")
+	successMessage := ""
+	if c.Query("saved") == "1" {
+		successMessage = strings.TrimSpace(c.Query("message"))
+	}
 	h.r.HTML(c, http.StatusOK, "mutasi.html", gin.H{
 		"Title":              "Input Mutasi Barang",
 		"Active":             "mutasi",
 		"InputOnly":          true,
-		"Form":               scanForm{Qty: 0, BA: h.lastTodayBA(u), Direction: direction},
+		"Form":               scanForm{Qty: 0, BA: h.lastTodayBA(u), Direction: direction, Success: successMessage},
 		"History":            hist,
 		"PreviousHistory":    previous,
 		"InputSummary":       summary,
@@ -458,13 +462,14 @@ func (h *MutationHandler) Create(c *gin.Context) {
 			return
 		}
 		h.db.Create(&models.AuditLog{UserID: &u.ID, OutletID: u.OutletID, Action: "product_request_create", Detail: fmt.Sprintf("Produk: %s | Barcode: %s | Outlet: %s | Pengaju: %s | Jumlah: %d pcs | Arah: %s", req.ProductName, req.Barcode, outletName(u), u.Name, req.Qty, req.Direction), CreatedAt: clock.Now()})
-		form := scanForm{Qty: 0, BA: ba, Direction: direction, Success: fmt.Sprintf("Pengajuan produk berhasil dikirim: %d pcs. Menunggu Super Admin melengkapi data.", qty)}
-		hist, ok := h.history(nil, u, "", "", direction)
-		if !ok {
-			h.r.Partial(c, http.StatusOK, "mutasi.html", "scan_form", gin.H{"Form": form})
-			return
+		message := fmt.Sprintf("Pengajuan produk berhasil dikirim: %d pcs. Menunggu Super Admin melengkapi data.", qty)
+		redirectURL := "/mutasi/input?direction=" + url.QueryEscape(direction) + "&saved=1&message=" + url.QueryEscape(message)
+		if c.GetHeader("HX-Request") == "true" {
+			c.Header("HX-Redirect", redirectURL)
+			c.Status(http.StatusNoContent)
+		} else {
+			c.Redirect(http.StatusSeeOther, redirectURL)
 		}
-		h.r.Partial(c, http.StatusOK, "mutasi.html", "mutasi_saved", gin.H{"Form": form, "History": hist})
 		return
 	}
 
@@ -484,22 +489,17 @@ func (h *MutationHandler) Create(c *gin.Context) {
 	}
 	direction = m.Direction
 
-	// Sukses: form baru dengan input BA yang sudah dikosongkan.
-	form := scanForm{
-		Qty: 0, BA: ba, Direction: direction,
-		Success: func() string {
-			if m.Status == "pending" {
-				return fmt.Sprintf("Pengajuan produk berhasil dikirim: %d pcs. Menunggu Admin melengkapi data produk.", m.Qty)
-			}
-			return fmt.Sprintf("Tersimpan: %d pcs %s", m.Qty, m.ProductName)
-		}(),
+	message := fmt.Sprintf("Tersimpan: %d pcs %s", m.Qty, m.ProductName)
+	if m.Status == "pending" {
+		message = fmt.Sprintf("Pengajuan produk berhasil dikirim: %d pcs. Menunggu Admin melengkapi data produk.", m.Qty)
 	}
-	hist, ok := h.history(nil, u, "", "", direction)
-	if !ok {
-		h.r.Partial(c, http.StatusOK, "mutasi.html", "scan_form", gin.H{"Form": form})
-		return
+	redirectURL := "/mutasi/input?direction=" + url.QueryEscape(direction) + "&saved=1&message=" + url.QueryEscape(message)
+	if c.GetHeader("HX-Request") == "true" {
+		c.Header("HX-Redirect", redirectURL)
+		c.Status(http.StatusNoContent)
+	} else {
+		c.Redirect(http.StatusSeeOther, redirectURL)
 	}
-	h.r.Partial(c, http.StatusOK, "mutasi.html", "mutasi_saved", gin.H{"Form": form, "History": hist})
 }
 
 func (h *MutationHandler) UpdateQty(c *gin.Context) {

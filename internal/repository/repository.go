@@ -19,7 +19,6 @@ type Users interface {
 	ByUserCode(code string) (*models.User, error)
 	ClaimSession(id uint, token string, until, now time.Time) (bool, error)
 	ReleaseSession(id uint, token string) error
-	ReleaseSessionByID(id uint) error
 }
 
 type Products interface {

@@ -128,9 +128,6 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 		if token, ok := sessions.Default(c).Get(middleware.SessionTokenKey).(string); ok && token != "" {
 			h.auth.ReleaseSession(u.ID, token)
 		}
-		// The authenticated user is already verified by LoadUser. Clear by ID as
-		// a second safeguard when the browser cookie/token is stale or malformed.
-		h.auth.ReleaseSessionByID(u.ID)
 	}
 	s := sessions.Default(c)
 	s.Clear()
