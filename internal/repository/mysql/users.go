@@ -41,3 +41,9 @@ func (s *Store) ReleaseSession(id uint, token string) error {
 		Where("id = ? AND active_session_token = ?", id, token).
 		Updates(map[string]interface{}{"active_session_token": "", "active_session_until": nil}).Error
 }
+
+func (s *Store) ReleaseSessionByID(id uint) error {
+	return s.db.Model(&models.User{}).
+		Where("id = ?", id).
+		Updates(map[string]interface{}{"active_session_token": "", "active_session_until": nil}).Error
+}

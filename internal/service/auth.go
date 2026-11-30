@@ -60,3 +60,7 @@ func (s *AuthService) ClaimSession(id uint, token string, until, now time.Time) 
 func (s *AuthService) ReleaseSession(id uint, token string) {
 	_ = s.users.ReleaseSession(id, token)
 }
+
+func (s *AuthService) ReleaseSessionByID(id uint) {
+	_ = s.users.ReleaseSessionByID(id)
+}

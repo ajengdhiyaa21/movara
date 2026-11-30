@@ -210,6 +210,19 @@ func (s *Store) ReleaseSession(id uint, token string) error {
 	return nil
 }
 
+func (s *Store) ReleaseSessionByID(id uint) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	u, ok := s.users[id]
+	if !ok {
+		return repository.ErrNotFound
+	}
+	u.ActiveSessionToken = ""
+	u.ActiveSessionUntil = nil
+	s.users[id] = u
+	return nil
+}
+
 // ---- repository.Products ----
 
 func (s *Store) ByBarcode(barcode string, outletID uint) (*models.Product, error) {

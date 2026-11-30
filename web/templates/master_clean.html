@@ -9,7 +9,7 @@
         font-size: .75rem
     }
 </style>
-<script>document.addEventListener('DOMContentLoaded', function () { var table = document.querySelector('section table'); if (!table) return; var head = table.querySelector('thead tr'); var th = document.createElement('th'); th.className = 'px-3 py-3'; th.textContent = 'No'; head.prepend(th); var start = ({{.ProductPage}} - 1) * {{.ProductPerPage}}; table.querySelectorAll('tbody tr').forEach(function (row, index) { var td = document.createElement('td'); td.className = 'px-3 py-4 text-center font-mono text-xs text-slate-500'; td.textContent = row.querySelector('a[href*="/master-data/"][href*="/edit"]') ? start + index + 1 : '-'; row.prepend(td); });});</script>
+<script>document.addEventListener('DOMContentLoaded', function () { var table = document.querySelector('section table'); if (!table) return; var head = table.querySelector('thead tr'); var th = document.createElement('th'); th.className = 'px-3 py-3'; th.textContent = 'No'; head.prepend(th); var start = ({{.ProductPage } } - 1) * {{.ProductPerPage }}; table.querySelectorAll('tbody tr').forEach(function (row, index) { var td = document.createElement('td'); td.className = 'px-3 py-4 text-center font-mono text-xs text-slate-500'; td.textContent = row.querySelector('a[href*="/master-data/"][href*="/edit"]') ? start + index + 1 : '-'; row.prepend(td); });});</script>
 <div class="flex flex-wrap items-end justify-between gap-4">
     <div>
         <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Master Data</p>
@@ -22,7 +22,7 @@
             class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium">Kategori</a><a
             href="/master-data/create" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">+
             Tambah Produk</a></div>
-</div> 
+</div>
 
 
 {{if .ImportMessage}}<div class="mt-5 grid gap-4 text-sm">
@@ -41,8 +41,9 @@
     {{.Message}}</div>{{end}}
 <form method="get"
     class="mt-7 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_180px_180px_150px_auto]">
-    <input type="search" name="q" value="{{.Query}}" autocomplete="off" placeholder="Cari barcode, kode, atau nama produk"
-        class="rounded-xl border px-3 py-2.5"><select name="outlet_id" class="rounded-xl border px-3 py-2.5">
+    <input type="search" name="q" value="{{.Query}}" autocomplete="off"
+        placeholder="Cari barcode, kode, atau nama produk" class="rounded-xl border px-3 py-2.5"><select
+        name="outlet_id" class="rounded-xl border px-3 py-2.5">
         <option value="">Semua outlet</option>{{range .Outlets}}<option value="{{.ID}}" {{if eq (printf "%d" .ID)
             $.OutletID}}selected{{end}}>{{.Name}}</option>{{end}}
     </select><select name="category_id" class="rounded-xl border px-3 py-2.5">
@@ -52,7 +53,8 @@
         <option value="10" {{if eq .ProductPerPage 10}}selected{{end}}>10 data</option>
         <option value="30" {{if eq .ProductPerPage 30}}selected{{end}}>30 data</option>
         <option value="50" {{if eq .ProductPerPage 50}}selected{{end}}>50 data</option>
-    </select><button class="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-medium text-white">Terapkan</button></form>
+    </select><button class="rounded-xl bg-slate-800 px-4 py-2.5 text-sm font-medium text-white">Terapkan</button>
+</form>
 <section class="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
         <div>
@@ -91,7 +93,8 @@
                             <form method="post" action="/master-data/{{.ID}}/deactivate"
                                 onsubmit="return confirm('{{if .IsActive}}Nonaktifkan{{else}}Aktifkan kembali{{end}} produk ini?')">
                                 <button class="rounded-lg border px-3 py-1.5 text-xs font-semibold">{{if
-                                    .IsActive}}Nonaktifkan{{else}}Aktifkan{{end}}</button></form>
+                                    .IsActive}}Nonaktifkan{{else}}Aktifkan{{end}}</button>
+                            </form>
                         </div>
                     </td>
                 </tr>{{else}}<tr>
@@ -100,7 +103,9 @@
         </table>
     </div>
 </section>
-{{template "pagination" (dict "ID" "products" "From" .ProductFrom "To" .ProductTo "Total" .Total "Page" .ProductPage "Pages" .ProductPages "Items" .ProductPageItems "FirstURL" .ProductFirstURL "PrevURL" .ProductPrevURL "NextURL" .ProductNextURL "LastURL" .ProductLastURL "JumpURL" "/master-data")}}
+{{template "pagination" (dict "ID" "products" "From" .ProductFrom "To" .ProductTo "Total" .Total "Page" .ProductPage
+"Pages" .ProductPages "Items" .ProductPageItems "FirstURL" .ProductFirstURL "PrevURL" .ProductPrevURL "NextURL"
+.ProductNextURL "LastURL" .ProductLastURL "JumpURL" "/master-data")}}
 <div class="pagination-controls legacy-pagination mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
     <div class="flex items-center gap-1"><a href="{{.ProductPrevURL}}"
             class="rounded-lg border px-3 py-1.5 {{if eq .ProductPage 1}}pointer-events-none opacity-40{{end}}">‹</a>{{range

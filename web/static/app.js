@@ -5,11 +5,22 @@
     var idleTimeout = userRole === 'pm' ? 30 * 60 * 1000 : 8 * 60 * 60 * 1000;
     var idleTimer;
     var logoutWhenIdle = function () {
+      if (logoutWhenIdle.started) return;
+      logoutWhenIdle.started = true;
       var headers = {};
       if (csrf && csrf.content) headers['X-CSRF-Token'] = csrf.content;
-      fetch('/logout', { method: 'POST', credentials: 'same-origin', headers: headers })
-        .catch(function () {})
-        .finally(function () { window.location.replace('/login?message=Sesi+berakhir+karena+tidak+ada+aktivitas'); });
+      var request = function () {
+        return fetch('/logout', {
+          method: 'POST', credentials: 'same-origin', headers: headers,
+          keepalive: true
+        });
+      };
+      // Retry once so a transient network failure does not leave the DB session active.
+      request().catch(function () { return new Promise(function (resolve) {
+        window.setTimeout(function () { resolve(request()); }, 500);
+      }); }).catch(function () {}).finally(function () {
+        window.location.replace('/login?message=Sesi+berakhir+karena+tidak+ada+aktivitas');
+      });
     };
     var resetIdleTimer = function () {
       window.clearTimeout(idleTimer);
