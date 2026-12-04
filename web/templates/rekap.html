@@ -668,7 +668,7 @@ document.addEventListener('DOMContentLoaded', function () {
               class="text-slate-300">&mdash;</span>{{end}}</td>
           {{if or (eq $.User.Role "admin") (eq $.User.Role "super_admin")}}<td
             class="action-cell flex items-center justify-center gap-2 px-6 py-3.5 print:hidden"><a
-              href="/rekap/mutasi/{{.ID}}/edit"
+              href="{{.EditURL}}"
               class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50"
               aria-label="Edit mutasi" title="Edit mutasi">{{template "i-edit"}}</a>
             <form class="inline-flex" method="post" action="/rekap/mutasi/{{.ID}}/delete" data-confirm-delete>

@@ -330,7 +330,7 @@ func (h *MutationHandler) HistoryPage(c *gin.Context) {
 	view.LastURL = historyPageURL(date, direction, q, view.Pages, perPage)
 	view.PageItems = buildProductPageItems(page, view.Pages, func(p int) string { return historyPageURL(date, direction, q, p, perPage) })
 	if c.GetHeader("HX-Request") == "true" {
-		h.r.Partial(c, http.StatusOK, "mutasi.html", "history_inner", gin.H{"History": view, "Target": "history-full"})
+		h.r.Partial(c, http.StatusOK, "mutasi.html", "history_inner", gin.H{"History": view, "Target": "history-full", "Actions": u.Role == models.RolePM})
 		return
 	}
 	h.r.HTML(c, http.StatusOK, "mutasi.html", gin.H{"Title": "Riwayat Mutasi", "Active": "mutasi", "HistoryPage": true, "History": view, "Date": date, "Direction": direction, "Query": q})
@@ -403,7 +403,7 @@ func (h *MutationHandler) History(c *gin.Context) {
 		c.Redirect(http.StatusFound, destination+"?"+v.Encode())
 		return
 	}
-	h.r.Partial(c, http.StatusOK, "mutasi.html", "history_inner", gin.H{"History": hist, "Target": target})
+	h.r.Partial(c, http.StatusOK, "mutasi.html", "history_inner", gin.H{"History": hist, "Target": target, "Actions": u.Role == models.RolePM})
 }
 
 // POST /mutasi : simpan. Hanya barcode, qty, dan ba_name yang dibaca dari form;

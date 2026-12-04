@@ -62,7 +62,8 @@ func (f recapForm) values() url.Values {
 }
 
 type recapRow struct {
-	No int
+	No      int
+	EditURL string
 	models.Mutation
 }
 
@@ -109,25 +110,39 @@ func (h *RecapHandler) Edit(c *gin.Context) {
 		c.Redirect(http.StatusFound, "/rekap?message=Mutasi+tidak+ditemukan")
 		return
 	}
-	h.r.HTML(c, http.StatusOK, "mutation_edit.html", gin.H{"Title": "Edit Mutasi", "Mutation": m})
+	h.r.HTML(c, http.StatusOK, "mutation_edit.html", gin.H{"Title": "Edit Mutasi", "Mutation": m, "ReturnQuery": c.Query("return_query")})
 }
 
 func (h *RecapHandler) Update(c *gin.Context) {
+	redirect := func(message string) {
+		query := url.Values{"message": []string{message}}
+		if returnQuery := strings.TrimSpace(c.PostForm("return_query")); returnQuery != "" {
+			if values, err := url.ParseQuery(returnQuery); err == nil {
+				for key, items := range values {
+					if key != "message" {
+						query[key] = items
+					}
+				}
+			}
+		}
+		c.Redirect(http.StatusFound, "/rekap?"+query.Encode())
+	}
 	var m models.Mutation
 	if h.db.First(&m, c.Param("id")).Error != nil {
-		c.Redirect(http.StatusFound, "/rekap?message=Mutasi+tidak+ditemukan")
+		redirect("Mutasi tidak ditemukan")
 		return
 	}
+	oldQty := m.Qty
 	qty, err := strconv.Atoi(strings.TrimSpace(c.PostForm("qty")))
 	name := strings.TrimSpace(c.PostForm("product_name"))
 	ba := strings.TrimSpace(c.PostForm("ba_name"))
 	direction := c.PostForm("direction")
 	if direction != "market_to_counter" && direction != "counter_to_market" {
-		c.Redirect(http.StatusFound, "/rekap?message=Arah+mutasi+tidak+valid")
+		redirect("Arah mutasi tidak valid")
 		return
 	}
-	if qty < 1 || qty > 999 || name == "" {
-		c.Redirect(http.StatusFound, "/rekap?message=Data+mutasi+tidak+valid")
+	if qty < 0 || qty > 999 || name == "" {
+		redirect("Data mutasi tidak valid")
 		return
 	}
 	updates := map[string]interface{}{"qty": qty, "product_name": name, "direction": direction, "ba_name": nil}
@@ -135,13 +150,13 @@ func (h *RecapHandler) Update(c *gin.Context) {
 		updates["ba_name"] = strings.ToUpper(ba)
 	}
 	if err = h.db.Model(&m).Updates(updates).Error; err != nil {
-		c.Redirect(http.StatusFound, "/rekap?message=Mutasi+gagal+diubah")
+		redirect("Mutasi gagal diubah")
 		return
 	}
 	if u := middleware.CurrentUser(c); u != nil {
-		h.audit.Log(&u.ID, u.OutletID, "mutation_update", fmt.Sprintf("Edit mutasi #%d", m.ID))
+		h.audit.Log(&u.ID, u.OutletID, "mutation_update", fmt.Sprintf("Edit qty mutasi #%d: dari %d pcs menjadi %d pcs", m.ID, oldQty, qty))
 	}
-	c.Redirect(http.StatusFound, "/rekap?message=Mutasi+berhasil+diubah")
+	redirect("Mutasi berhasil diubah")
 }
 
 func (h *RecapHandler) Delete(c *gin.Context) {
@@ -224,6 +239,14 @@ func (h *RecapHandler) Index(c *gin.Context) {
 	}
 
 	base := form.values()
+	editValues := url.Values{}
+	for key, values := range base {
+		editValues[key] = append([]string(nil), values...)
+	}
+	editValues.Set("page", strconv.Itoa(res.Page))
+	for i := range rows {
+		rows[i].EditURL = "/rekap/mutasi/" + strconv.FormatUint(uint64(rows[i].ID), 10) + "/edit?return_query=" + url.QueryEscape(editValues.Encode())
+	}
 	items, prev, next := buildPages(res.Page, res.Pages, base)
 
 	h.r.HTML(c, http.StatusOK, "rekap.html", gin.H{
